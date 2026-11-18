@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "description": "アプリインストーラー - ゲーム企画のゲームライブラリ",
-  "author": "ゲーム企画",
+  "author": "Game Planner",
   "main": "src/main.cjs",
   "scripts": {
     "postinstall": "node node_modules/electron/install.js",
@@ -34,7 +34,7 @@
   },
   "packageManager": "pnpm@11.25.0",
   "build": {
-    "appId": "jp.ゲーム企画.gamelibrary",
+    "appId": "jp.gameplanner.gamelibrary",
     "productName": "アプリインストーラー",
     "asar": true,
     "beforePack": "./tools/verify-bundles.cjs",
