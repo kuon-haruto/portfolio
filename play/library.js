@@ -4,8 +4,9 @@
   const $ = id => document.getElementById(id);
   const selectedId = document.body.dataset.game;
   // Keep the browser build available to local regression tests only.
-  if (selectedId === 'v-link-battle' && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-    location.replace(new URL('../#featured-works', base));
+  if (selectedId && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+    const section = selectedId === 'v-link-battle' ? 'featured-works' : 'game-' + selectedId;
+    location.replace(new URL('../#' + section, base));
     return;
   }
   let unity = null;

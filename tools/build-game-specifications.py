@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 from html import escape
@@ -136,6 +137,27 @@ class Page:
 
 
 def build_game(game, reviewed):
+    rule_names = {}
+    for label, _ in game["rules"]:
+        match = re.match(r"^([A-Z]+-\d+)\s+(.+)$", label)
+        if match:
+            rule_names[match[1]] = match[2]
+
+    def readable(text):
+        def rule_reference(match):
+            prefix, first, last = match.groups()
+            name = rule_names.get(f"{prefix}-{first}", "関連ルール")
+            if last is None:
+                return name
+            return name + "・" + rule_names.get(f"{prefix}-{last}", "関連ルール")
+
+        text = re.sub(r"\b([A-Z]+)-(\d+)(?:[〜・](\d+))?", rule_reference, text)
+        return re.sub(r"\bS(\d+)\b", r"資料\1", text)
+
+    def readable_rows(rows):
+        return [(readable(re.sub(r"^[A-Z]+-\d+\s+", "", label)), readable(body))
+                for label, body in rows]
+
     path = OUTPUT / game["pdf"]
     pdf = canvas.Canvas(str(path), pagesize=A4)
     pdf.setTitle(game["title"] + " ゲーム仕様書")
@@ -149,16 +171,16 @@ def build_game(game, reviewed):
     p.text(game["scope"], size=9, color=MUTED, gap=10)
     p.heading("進行の流れ")
     p.text(game["flow"], gap=10)
-    p.table(game["inputs"], label_width=96)
+    p.table(readable_rows(game["inputs"]), label_width=96)
     p.heading("基本ルール")
-    p.table(game["rules"], label_width=112)
+    p.table(readable_rows(game["rules"]), label_width=112)
     p.finish()
 
     p = Page(pdf, game, 2, "02  判定・データ・確認項目", reviewed)
     p.heading("実装・資料で確認した条件")
-    p.table(game["details"])
+    p.table(readable_rows(game["details"]))
     p.heading("変更時に確認すること")
-    p.table(game["checks"])
+    p.table(readable_rows(game["checks"]))
     p.heading("未確定・追加確認")
     for item in game["open"]:
         p.text("・" + item, size=10)
@@ -171,18 +193,18 @@ def build_game(game, reviewed):
             p.finish()
             number = 3 + index // 2
             p = Page(pdf, game, number, f"{number:02}  変更記録と参照資料", reviewed)
-        p.heading(change["id"] + "  " + change["title"])
+        p.heading(change["title"])
         p.text(change["status"], size=8.7, color=MUTED, gap=5)
-        p.table([(label, change[key]) for label, key in [
+        p.table([(label, readable(change[key])) for label, key in [
             ("変更前", "before"), ("背景・理由", "reason"),
             ("変更後", "after"), ("影響範囲", "impact"),
         ]], label_width=89, size=9.5)
-        p.text("確認根拠：" + change["evidence"], size=8, color=MUTED, gap=9)
+        p.text("確認根拠：" + readable(change["evidence"]), size=8, color=MUTED, gap=9)
     p.heading("次の担当者へ")
     p.text(game["handoff"], size=9.5, gap=8)
     p.text("参照した資料", size=9, bold=True, gap=3)
     for source in game["sources"]:
-        p.text(source, size=8, color=MUTED, gap=2)
+        p.text(readable(source), size=8, color=MUTED, gap=2)
     p.finish()
     pdf.save()
     reader = PdfReader(path)

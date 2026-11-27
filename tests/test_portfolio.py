@@ -1,4 +1,3 @@
-import json
 import re
 import unittest
 from collections import Counter
@@ -100,42 +99,15 @@ class PortfolioTests(unittest.TestCase):
         self.assertIn("<span>Excel</span></span><small>2年</small>", skills)
         self.assertIn("<span>Googleスプレッドシート</span></span><small>2年</small>", skills)
 
-    def test_browser_library_is_primary_action(self):
-        for section in ("hero", "works"):
-            source = (ROOT / f"src/sections/{section}.html").read_text(encoding="utf-8")
-            links = [
-                attrs for tag, attrs in Document(source).elements
-                if tag == "a" and "browser-play-link" in attrs.get("class", "").split()
-            ]
-            with self.subTest(section=section):
-                self.assertEqual(len(links), 1)
-                self.assertEqual(links[0]["href"], "https://kuon-haruto.github.io/portfolio/play/")
-                self.assertIn("Web版5作品", source)
-                self.assertIn("PC", source)
-                self.assertIn("ブラウザーでプレイ", source)
-
-    def test_installer_is_still_available_as_an_alternative(self):
-        links = [
-            attrs for tag, attrs in self.document.elements
-            if tag == "a" and "launcher-install-link" in attrs.get("class", "").split()
-        ]
-        self.assertEqual(len(links), 1)
-        self.assertEqual(links[0]["href"], (
-            "https://github.com/kuon-haruto/portfolio/releases/download/"
-            "launcher-v0.2.0/AppInstaller-Setup-0.2.0.exe"
-        ))
-        self.assertIn("アプリインストーラー", self.html)
-        self.assertNotIn("Zenta Game Library", self.html)
-
-    def test_download_descriptions_resolve(self):
-        ids = {attrs["id"] for _, attrs in self.document.elements if "id" in attrs}
-        for tag, attrs in self.document.elements:
-            if tag == "a" and "launcher-download-link" in attrs.get("class", "").split():
-                descriptions = attrs.get("aria-describedby", "").split()
-                self.assertTrue(descriptions)
-                for description in descriptions:
-                    self.assertIn(description, ids)
-        self.assertIn("未署名のアプリ", self.html)
+    def test_site_only_links_to_external_play_destinations(self):
+        links = [attrs.get("href", "") for tag, attrs in self.document.elements if tag == "a"]
+        for href in links:
+            self.assertNotRegex(href, r"/portfolio/play/|/releases/download/")
+        self.assertIn("#works", links)
+        self.assertIn("https://apps.apple.com/jp/app/id6816609277", links)
+        self.assertIn("現在制作中", self.html)
+        self.assertIn("恐竜撮影", self.html)
+        self.assertIn("シューティング", self.html)
 
     def test_work_cards_follow_number_order(self):
         expected = [
@@ -149,7 +121,7 @@ class PortfolioTests(unittest.TestCase):
                       if tag == "article" and "work-detail" in attrs.get("class", "").split()]
             self.assertEqual(actual, expected, file)
 
-    def test_eight_games_have_direct_browser_links(self):
+    def test_unityroom_games_have_direct_play_links(self):
         self.assertNotIn("プレイURL", self.html)
         links = [
             attrs["href"] for tag, attrs in self.document.elements
@@ -158,9 +130,9 @@ class PortfolioTests(unittest.TestCase):
             )
         ]
         self.assertEqual(set(links), {
-            f"https://kuon-haruto.github.io/portfolio/play/{game}/" for game in
-            ("line-boundary", "hanten-assassination", "teruteru-wars", "futago", "bug-hunter")
-        } | {"https://unityroom.com/games/sliding-space-parking", "https://unityroom.com/games/sansyokunobunkigakari"})
+            "https://unityroom.com/games/sliding-space-parking",
+            "https://unityroom.com/games/sansyokunobunkigakari",
+        })
         for file in ("index.html", "scripts/main.js", "scripts/profile-data.js"):
             with self.subTest(file=file):
                 source = (ROOT / file).read_text(encoding="utf-8")
@@ -172,26 +144,13 @@ class PortfolioTests(unittest.TestCase):
                 source = (ROOT / file).read_text(encoding="utf-8")
                 self.assertNotRegex(source, "試作|プロトタイプ")
 
-    def test_library_lists_all_works_without_changing_the_playable_catalog(self):
+    def test_old_library_links_only_to_public_distribution_pages(self):
         library = Document((ROOT / "play/index.html").read_text(encoding="utf-8"))
-        links = {
-            attrs["href"] for tag, attrs in library.elements
-            if tag == "a" and attrs.get("class") == "game-card"
-        }
-        self.assertEqual(links, {
+        self.assertEqual({attrs.get("href") for tag, attrs in library.elements if tag == "a"}, {
+            "../#works", "https://apps.apple.com/jp/app/id6816609277",
             "https://unityroom.com/games/sliding-space-parking",
             "https://unityroom.com/games/sansyokunobunkigakari",
-            "../#game-door-tag", "../#game-adventurers-shop",
-            "../#game-ippatsu-choshoku",
-            "https://github.com/kuon-haruto/portfolio/releases/download/launcher-v0.2.0/v-link-battle-1.0.0.zip",
-            "https://github.com/kuon-haruto/portfolio/releases/download/hekorhythm-windows-v1/Hekorhythm-Windows.zip",
         })
-        games = json.loads((ROOT / "play/games.json").read_text(encoding="utf-8"))["games"]
-        self.assertEqual(sum(g["id"] != "v-link-battle" for g in games) + len(links), 12)
-        ids = {attrs.get("id") for _, attrs in self.document.elements}
-        for link in links:
-            if link.startswith("../#"):
-                self.assertIn(link.split("#", 1)[1], ids)
 
     def test_gallery_contains_twelve_games(self):
         hero = (ROOT / "src/sections/hero.html").read_text(encoding="utf-8")
@@ -235,7 +194,7 @@ class PortfolioTests(unittest.TestCase):
         self.assertIn('href="files/mushi-shooting.pdf"', proposals)
         profile = (ROOT / "scripts/profile-data.js").read_text(encoding="utf-8")
         self.assertIn("計12作品", profile)
-        self.assertIn("サイト内で遊べる5作品", profile)
+        self.assertIn("外部公開作品", profile)
 
 
 if __name__ == "__main__":

@@ -95,7 +95,7 @@ const storage = {
 // ---- 実績解除トースト ----
 const achievements = {
   'featured-works': '注目作品を発見！',
-  works: 'ゲーム作品をチェック',
+  works: '作品一覧では映像、説明、企画書、仕様書をご覧いただけます。外部公開している作品は配信ページから遊べます。',
   proposals: '企画書コーナーに到達',
   specifications: '仕様書コーナーに到達',
   contact: '最後まで読破！ありがとう',
