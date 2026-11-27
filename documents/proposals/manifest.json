@@ -16,8 +16,8 @@
     "links": [
       {
         "page": 5,
-        "label": "ブラウザー版をプレイ",
-        "url": "https://kuon-haruto.github.io/portfolio/play/v-link-battle/",
+        "label": "作品紹介・プレイ映像を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/#featured-works",
         "x": 64,
         "y": 463,
         "width": 1100,
@@ -25,12 +25,12 @@
       },
       {
         "page": 5,
-        "label": "Windows版・プレイ映像を見る",
-        "url": "https://kuon-haruto.github.io/portfolio/#featured-works",
-        "x": 64,
-        "y": 522,
-        "width": 1100,
-        "height": 40
+        "label": "対応する仕様書を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/v-link-battle_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
       }
     ]
   },
@@ -66,6 +66,15 @@
         "y": 616,
         "width": 1100,
         "height": 40
+      },
+      {
+        "page": 5,
+        "label": "対応する仕様書を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/sliding-space-parking_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
       }
     ]
   },
@@ -92,6 +101,103 @@
         "y": 594,
         "width": 1100,
         "height": 40
+      },
+      {
+        "page": 5,
+        "label": "対応する仕様書を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/sanshoku-bunki_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
+      }
+    ]
+  },
+  {
+    "id": "gaze-monster",
+    "title": "視線で変わる怪物",
+    "pages": 2,
+    "titles": [
+      "視線で変わる怪物",
+      "企画意図と確認したいこと"
+    ],
+    "pptx": "documents/proposals/gaze-monster_proposal.pptx",
+    "pdf": "files/gaze-monster_proposal.pdf",
+    "links": [
+      {
+        "page": 1,
+        "label": "対応する仕様案を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/gaze-monster_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
+      }
+    ]
+  },
+  {
+    "id": "object-hide-and-seek",
+    "title": "物に化けるかくれんぼ",
+    "pages": 2,
+    "titles": [
+      "物に化けるかくれんぼ",
+      "企画意図と確認したいこと"
+    ],
+    "pptx": "documents/proposals/object-hide-and-seek_proposal.pptx",
+    "pdf": "files/object-hide-and-seek_proposal.pdf",
+    "links": [
+      {
+        "page": 1,
+        "label": "対応する仕様案を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/object-hide-and-seek_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
+      }
+    ]
+  },
+  {
+    "id": "day-night-werewolf",
+    "title": "昼夜で変わる人狼",
+    "pages": 2,
+    "titles": [
+      "昼夜で変わる人狼",
+      "企画意図と確認したいこと"
+    ],
+    "pptx": "documents/proposals/day-night-werewolf_proposal.pptx",
+    "pdf": "files/day-night-werewolf_proposal.pdf",
+    "links": [
+      {
+        "page": 1,
+        "label": "対応する仕様案を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/day-night-werewolf_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
+      }
+    ]
+  },
+  {
+    "id": "treasure-market",
+    "title": "変動お宝争奪戦",
+    "pages": 2,
+    "titles": [
+      "変動お宝争奪戦",
+      "企画意図と確認したいこと"
+    ],
+    "pptx": "documents/proposals/treasure-market_proposal.pptx",
+    "pdf": "files/treasure-market_proposal.pdf",
+    "links": [
+      {
+        "page": 1,
+        "label": "対応する仕様案を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/treasure-market_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
       }
     ]
   },
@@ -110,12 +216,21 @@
     "links": [
       {
         "page": 3,
-        "label": "公開作品をプレイ",
-        "url": "https://kuon-haruto.github.io/portfolio/play/teruteru-wars/",
+        "label": "作品紹介を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/#game-teruteru-wars",
         "x": 64,
         "y": 630,
         "width": 1100,
         "height": 40
+      },
+      {
+        "page": 3,
+        "label": "対応する仕様書を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/teruteru-wars_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
       }
     ]
   },
@@ -134,12 +249,21 @@
     "links": [
       {
         "page": 3,
-        "label": "公開作品をプレイ",
-        "url": "https://kuon-haruto.github.io/portfolio/play/bug-hunter/",
+        "label": "作品紹介を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/#game-bug-hunter",
         "x": 64,
         "y": 630,
         "width": 1100,
         "height": 40
+      },
+      {
+        "page": 3,
+        "label": "対応する仕様書を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/bug-hunter_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
       }
     ]
   },
@@ -155,7 +279,17 @@
     ],
     "pptx": "documents/proposals/five-minute-dungeon_proposal.pptx",
     "pdf": "files/FiveMinuteDungeon.pdf",
-    "links": []
+    "links": [
+      {
+        "page": 3,
+        "label": "対応する仕様案を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/five-minute-dungeon_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
+      }
+    ]
   },
   {
     "id": "seibutsu-master",
@@ -169,7 +303,17 @@
     ],
     "pptx": "documents/proposals/seibutsu-master_proposal.pptx",
     "pdf": "files/seibutsu-master.pdf",
-    "links": []
+    "links": [
+      {
+        "page": 3,
+        "label": "対応する仕様案を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/seibutsu-master_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
+      }
+    ]
   },
   {
     "id": "futago",
@@ -186,12 +330,21 @@
     "links": [
       {
         "page": 3,
-        "label": "公開作品をプレイ",
-        "url": "https://kuon-haruto.github.io/portfolio/play/futago/",
+        "label": "作品紹介を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/#game-futago",
         "x": 64,
         "y": 630,
         "width": 1100,
         "height": 40
+      },
+      {
+        "page": 3,
+        "label": "対応する仕様書を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/futago_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
       }
     ]
   },
@@ -210,12 +363,21 @@
     "links": [
       {
         "page": 3,
-        "label": "公開作品をプレイ",
-        "url": "https://kuon-haruto.github.io/portfolio/play/line-boundary/",
+        "label": "作品紹介を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/#game-line-boundary",
         "x": 64,
         "y": 630,
         "width": 1100,
         "height": 40
+      },
+      {
+        "page": 3,
+        "label": "対応する仕様書を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/kochiratomukou_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
       }
     ]
   },
@@ -234,12 +396,21 @@
     "links": [
       {
         "page": 3,
-        "label": "公開作品をプレイ",
-        "url": "https://kuon-haruto.github.io/portfolio/play/hanten-assassination/",
+        "label": "作品紹介を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/#game-hanten-assassination",
         "x": 64,
         "y": 630,
         "width": 1100,
         "height": 40
+      },
+      {
+        "page": 3,
+        "label": "対応する仕様書を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/hanntenn-ansatu_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
       }
     ]
   },
@@ -264,6 +435,15 @@
         "y": 610,
         "width": 1100,
         "height": 40
+      },
+      {
+        "page": 3,
+        "label": "対応する仕様書を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/door-tag_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
       }
     ]
   },
@@ -288,6 +468,48 @@
         "y": 610,
         "width": 1100,
         "height": 40
+      },
+      {
+        "page": 3,
+        "label": "対応する仕様書を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/adventurers-shop_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
+      }
+    ]
+  },
+  {
+    "id": "hekorhythm",
+    "title": "へこリズム",
+    "pages": 4,
+    "titles": [
+      "へこリズム",
+      "プレイヤーの一場面",
+      "遊びの設計",
+      "制作で担当したこと"
+    ],
+    "pptx": "documents/proposals/hekorhythm_proposal.pptx",
+    "pdf": "files/hekorhythm_proposal.pdf",
+    "links": [
+      {
+        "page": 3,
+        "label": "ポートフォリオの作品詳細",
+        "url": "https://kuon-haruto.github.io/portfolio/#game-hekorhythm",
+        "x": 64,
+        "y": 610,
+        "width": 1100,
+        "height": 40
+      },
+      {
+        "page": 3,
+        "label": "対応する仕様書を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/hekorhythm_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
       }
     ]
   },
@@ -312,6 +534,15 @@
         "y": 610,
         "width": 1100,
         "height": 40
+      },
+      {
+        "page": 3,
+        "label": "対応する仕様書を見る",
+        "url": "https://kuon-haruto.github.io/portfolio/files/ippatsu-choshoku_spec.pdf",
+        "x": 1002,
+        "y": 677,
+        "width": 214,
+        "height": 28
       }
     ]
   }

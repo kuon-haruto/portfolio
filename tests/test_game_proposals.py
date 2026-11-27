@@ -18,7 +18,7 @@ class GameProposalsTest(unittest.TestCase):
         cls.decks = json.loads((ROOT / "documents/proposals/manifest.json").read_text(encoding="utf-8"))
 
     def test_all_proposals_have_editable_decks(self):
-        self.assertEqual({d["id"] for d in self.decks}, {"v-link-battle", "sliding-space-parking", "sanshoku-bunki", "futago", "line-boundary", "hanten-assassination", "teruteru-wars", "bug-hunter", "five-minute-dungeon", "seibutsu-master", "door-tag", "adventurers-shop", "ippatsu-choshoku"})
+        self.assertEqual({d["id"] for d in self.decks}, {"v-link-battle", "sliding-space-parking", "sanshoku-bunki", "futago", "line-boundary", "hanten-assassination", "teruteru-wars", "bug-hunter", "five-minute-dungeon", "seibutsu-master", "door-tag", "adventurers-shop", "ippatsu-choshoku", "hekorhythm", "gaze-monster", "object-hide-and-seek", "day-night-werewolf", "treasure-market"})
         for deck in self.decks:
             with self.subTest(deck=deck["id"]), zipfile.ZipFile(ROOT / deck["pptx"]) as archive:
                 slides = [name for name in archive.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", name)]
@@ -30,11 +30,11 @@ class GameProposalsTest(unittest.TestCase):
                     self.assertNotIn(deck["title"] + " / 企画書", values)
                     self.assertFalse(any(re.fullmatch(r"\d{2} / 06", value) for value in values))
                 images = [name for name in archive.namelist() if name.startswith("ppt/media/")]
-                minimum = 0 if deck["id"] in {"five-minute-dungeon", "seibutsu-master"} else 1
+                minimum = 0 if deck["id"] in {"five-minute-dungeon", "seibutsu-master", "gaze-monster", "object-hide-and-seek", "day-night-werewolf", "treasure-market"} else 1
                 self.assertGreaterEqual(len(images), minimum)
 
     def test_pdf_page_count_text_team_and_clickable_destinations(self):
-        teams = {"v-link-battle": 8, "sliding-space-parking": 4, "sanshoku-bunki": 5, "futago": 6, "line-boundary": 4, "hanten-assassination": 4, "teruteru-wars": 4, "bug-hunter": 1, "door-tag": 1, "adventurers-shop": 1, "ippatsu-choshoku": 1}
+        teams = {"v-link-battle": 8, "sliding-space-parking": 4, "sanshoku-bunki": 5, "futago": 6, "line-boundary": 4, "hanten-assassination": 4, "teruteru-wars": 4, "bug-hunter": 1, "door-tag": 1, "adventurers-shop": 1, "ippatsu-choshoku": 1, "hekorhythm": 7}
         for deck in self.decks:
             with self.subTest(deck=deck["id"]):
                 pdf = PdfReader(ROOT / deck["pdf"])
@@ -44,7 +44,7 @@ class GameProposalsTest(unittest.TestCase):
                 if deck["id"] in teams:
                     self.assertIn(f'制作人数：{teams[deck["id"]]}人', compact)
                 else:
-                    self.assertIn('企画書のみ', compact)
+                    self.assertRegex(compact, '企画書のみ|制作中・仮称')
                 self.assertNotRegex(compact, r"制作期間|3日間|三日間|プロトタイプ|試作作品")
                 for i, page in enumerate(pdf.pages):
                     self.assertGreater(len(page.extract_text().strip()), 40)
@@ -60,9 +60,14 @@ class GameProposalsTest(unittest.TestCase):
 
     def test_published_links_use_canonical_paths(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
+        base = "https://kuon-haruto.github.io/portfolio/"
         for deck in self.decks:
             self.assertIn(f'href="{deck["pdf"]}"', html)
             self.assertIn(f'href="{deck["pptx"]}"', html)
+            for link in deck["links"]:
+                self.assertFalse(link["url"].startswith(base + "play/"))
+                if link["url"].startswith(base + "#"):
+                    self.assertIn(f'id="{link["url"].split("#", 1)[1]}"', html)
         for stem in ["line-boundary_proposal", "hantenansatsu_proposal", "teruteruwars_proposal", "futago_proposal", "mushi-shooting"]:
             self.assertIn(f'href="files/{stem}.pdf"', html)
             self.assertTrue((ROOT / "files" / f"{stem}.pdf").is_file())

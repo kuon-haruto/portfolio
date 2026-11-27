@@ -17,6 +17,7 @@ const assets = 'documents/proposals/assets/';
 const metadata = [];
 const selectedIds = process.argv.find(arg => arg.startsWith('--only='))?.slice(7).split(',');
 const existingMetadata = selectedIds ? JSON.parse(await fs.readFile(path.join(output, 'manifest.json'), 'utf8')) : [];
+const specifications = new Map(JSON.parse(await fs.readFile(path.join(root, 'documents/specifications/specifications.json'), 'utf8')).games.map(game => [game.id, game]));
 await fs.mkdir(build, { recursive: true });
 
 function deck(id, title, theme, sources) {
@@ -47,17 +48,17 @@ function page(d, title, subtitle) {
   d.titles.push(title);
   text(d, s, title, 64, 46, 1152, 70, 44, d.theme.ink, true);
   if (subtitle) text(d, s, subtitle, 64, 120, 1152, 42, 24, d.theme.accent);
-  s.speakerNotes.text = '根拠資料\n' + d.sources.join('\n') + '\n想定プレイヤー・企画の狙いは提案上の位置付け。市場調査の結果ではありません。';
+  s.speakerNotes.text = '根拠資料\n' + d.sources.join('\n') + '\n想定プレイヤー・企画意図は提案上の位置付け。市場調査の結果ではありません。';
   return s;
 }
 function block(d, s, heading, body, x, y, w, height = 112) {
   text(d, s, heading, x, y, w, 42, 28, d.theme.accent, true);
   text(d, s, body, x, y + 50, w, height, 26);
 }
-function link(d, s, label, url, x, y, w = 1100) {
-  const sh = text(d, s, label, x, y, w, 40, 25, d.theme.accent, true);
+function link(d, s, label, url, x, y, w = 1100, height = 40, size = 25) {
+  const sh = text(d, s, label, x, y, w, height, size, d.theme.accent, true);
   sh.text.get(label).link = { uri: url, isExternal: true };
-  d.links.push({ page: d.p.slides.items.indexOf(s), label, url, x, y, width: w, height: 40 });
+  d.links.push({ page: d.p.slides.items.indexOf(s), label, url, x, y, width: w, height });
 }
 async function save(d) {
   if (selectedIds && !selectedIds.includes(d.id)) {
@@ -66,6 +67,10 @@ async function save(d) {
     metadata.push(previous);
     return;
   }
+  const spec = specifications.get(d.id);
+  if (!spec) throw new Error(`Missing specification for ${d.id}`);
+  link(d, d.p.slides.items.at(-1), spec.conceptImage || spec.draft ? '対応する仕様案を見る' : '対応する仕様書を見る',
+    base + 'files/' + spec.pdf, 1002, 677, 214, 28, 17);
   const dir = path.join(build, d.id);
   await fs.mkdir(dir, { recursive: true });
   const candidatePath = path.join(dir, 'candidate.pptx');
@@ -120,8 +125,9 @@ const v = deck('v-link-battle', 'V-Link Battle', { bg: '#211E2B', ink: '#FAF8FF'
   const s = page(v, 'V-Link Battle', 'VTuberの配信文化を題材にした3D対戦アクション');
   await image(s, 'files/images/v-link-battle.jpg', 420, 190, 796, 448, '氷の攻撃とコメントが飛び交う対戦画面');
   text(v, s, '魅せる行動を、\n勝つための\n戦略に。', 64, 211, 346, 218, 46, v.theme.ink, true);
-  text(v, s, '攻撃するだけでなく、\n相手の隙にアピール。\n配信の盛り上がりを\n戦いの力へ変える企画。', 64, 441, 346, 150, 25);
-  text(v, s, '制作人数：8人 / Unity\n企画書作成：ゲーム企画', 64, 605, 350, 58, 18, v.theme.muted);
+  text(v, s, '攻撃を続けるか、\n相手の隙にアピールするか。\n配信の盛り上がりを\n戦いの力に変える構想。', 64, 441, 346, 150, 24);
+  text(v, s, '実際の対戦画面。アピールの場面ではありません。', 420, 650, 796, 30, 18, v.theme.muted);
+  text(v, s, '制作人数：8人 / Unity', 64, 605, 350, 58, 18, v.theme.muted);
 }
 {
   const s = page(v, '企画の核とプレイヤー体験', '対戦の駆け引きに、配信者らしい「見せ場」を加える');
@@ -133,8 +139,8 @@ const v = deck('v-link-battle', 'V-Link Battle', { bg: '#211E2B', ink: '#FAF8FF'
 {
   const s = page(v, 'アピールが生むリスクと見返り', '企画上のルール：攻撃を止める瞬間にも、判断を持たせる');
   await image(s, assets + 'vlink-battle.jpg', 64, 190, 736, 414, '現在掲載している映像の対戦画面。アピールの瞬間を示す画像ではなく、企画ルールの背景として掲載');
-  block(v, s, '隙を見つけて魅せる', 'アピール中は無防備。\n成功後の攻撃で\nボルテージを高める。', 842, 191, 374, 115);
-  block(v, s, '読み合いの場面', '安全に攻撃を続けるか。\n相手の動きを読んで、\nアピールを挟むか。', 842, 397, 374, 115);
+  block(v, s, '攻撃を続ける', 'この隙を攻撃に使う。\nアピールの見返りは狙わない。', 842, 191, 374, 115);
+  block(v, s, 'アピールを挟む', 'その間は無防備になる。\n成功すれば、その後の攻撃で\nボルテージを高める構想。', 842, 397, 374, 115);
   text(v, s, '企画上の構想です。上の対戦画面は、アピールの動作を示すものではありません。', 64, 620, 1152, 40, 23, v.theme.accent);
 }
 {
@@ -154,8 +160,7 @@ const v = deck('v-link-battle', 'V-Link Battle', { bg: '#211E2B', ink: '#FAF8FF'
   const s = page(v, '制作体制と作品への入口', '制作人数：8人 / 開発環境：Unity / PC向け');
   block(v, s, '私の担当', '企画・仕様整理・システム設計・タスク振り分け。\n素材集め、3Dオブジェクト、エフェクト、アニメーションの制作にも参加。', 64, 191, 1152, 88);
   text(v, s, '配信文化のどの要素を遊びにするか整理し、制作へつなげました。', 64, 362, 1152, 60, 29, v.theme.ink, true);
-  link(v, s, 'ブラウザー版をプレイ', base + 'play/v-link-battle/', 64, 463);
-  link(v, s, 'Windows版・プレイ映像を見る', base + '#featured-works', 64, 522);
+  link(v, s, '作品紹介・プレイ映像を見る', base + '#featured-works', 64, 463);
   text(v, s, '実行ファイルを利用できない環境にも、ブラウザー版と映像を用意しています。\n利用可否は所属先のセキュリティ方針に従ってください。', 64, 590, 1152, 70, 22, v.theme.muted);
 }
 await save(v);
@@ -167,9 +172,12 @@ const p = deck('sliding-space-parking', 'すべる宇宙駐車場', { bg: '#111D
   '公開先：https://apps.apple.com/jp/app/id6816609277、https://unityroom.com/games/sliding-space-parking',
 ]);
 {
-  const s = page(p, 'すべる宇宙駐車場', '慣性で滑る船を、逆噴射でぴたりと駐車。');
-  await image(s, 'files/images/sliding-space-parking-store-title.jpg', 64, 184, 1152, 440, 'App Store掲載のタイトル画面');
-  text(p, s, 'App Store・unityroom公開 / 制作人数：4人 / Unity / 企画書作成：ゲーム企画', 64, 633, 1152, 34, 22, p.theme.accent);
+  const s = page(p, 'すべる宇宙駐車場', '慣性で滑る宇宙船を、枠の手前で逆噴射して停めるゲーム');
+  await image(s, 'files/images/sliding-space-parking-store-gameplay.jpg', 64, 181, 779, 388, '実際のゲーム画面。宇宙船と駐車枠が同じ画面に見える');
+  text(p, s, 'いつ減速する？', 873, 227, 332, 42, 28, p.theme.accent, true);
+  text(p, s, '入力を離しても船は滑る。\n早く減速すると枠に届かず、\n遅いと通り過ぎる。\n残りの距離を見て、逆噴射を\n始める位置を決めます。', 873, 277, 332, 240, 24);
+  text(p, s, 'App Store掲載のゲーム画面', 64, 579, 779, 32, 20, p.theme.muted);
+  text(p, s, 'App Store・unityroom公開 / 制作人数：4人 / Unity', 64, 633, 1152, 34, 22, p.theme.accent);
 }
 {
   const s = page(p, '身近な「駐車」を、慣性で難しくする', '目的は、宇宙船を駐車枠の中で止めること');
@@ -180,7 +188,7 @@ const p = deck('sliding-space-parking', 'すべる宇宙駐車場', { bg: '#111D
 {
   const s = page(p, '面白さは「いつ減速を始めるか」', '進む方向だけでなく、止まるまでの距離を読む');
   await image(s, assets + 'parking-ship.png', 100, 210, 290, 300, 'ゲームで使用している宇宙船のドット絵');
-  block(p, s, '枠が近づいてからでは、行き過ぎる', '勢いをつけすぎると、逆噴射してもすぐには止まらない。\n少し手前で減速し、最後は小さく調整する。', 460, 194, 756, 95);
+  block(p, s, '手前で逆噴射するか、もう少し滑るか', '早すぎれば枠に届かず、遅すぎれば行き過ぎる。\n枠までの距離と今の速さを見て、減速を始める。', 460, 194, 756, 95);
   block(p, s, '失敗から次の操作を考えられる', '行き過ぎたら、次は早めに逆噴射。\n止まりすぎたら、少しだけ噴射を足す。\n距離感をつかむ過程を遊びにします。', 460, 382, 756, 125);
   text(p, s, '狙った枠に収まった瞬間、「自分で止めた」と感じられる設計。', 64, 596, 1152, 62, 29, p.theme.accent, true);
 }
@@ -215,10 +223,11 @@ const c = deck('sanshoku-bunki', '三色の分岐係', { bg: '#F3F5F5', ink: '#2
 ]);
 {
   const s = page(c, '三色の分岐係', '品物を見分け、分岐を切り替える仕分けアクション');
-  await image(s, assets + 'sanshoku-title.png', 64, 186, 664, 442, 'ゲームで使用している三色の分岐係のタイトルロゴ');
+  await image(s, 'files/images/sanshoku-bunki-gameplay.png', 64, 206, 664, 370, '赤い品物が3方向の分岐に近づく実際のゲーム画面');
+  text(c, s, '実画面：品物が中央の分岐に近づく', 64, 592, 664, 40, 20, c.theme.muted);
   text(c, s, '種類だけでは\n決められない。', 792, 216, 424, 136, 43, c.theme.ink, true);
   text(c, s, '流れてきた品物を見て、\n正しいレーンへ。\n壊れていたら、\n仕分けずに送り返す。', 792, 385, 424, 168, 29);
-  text(c, s, '制作人数：5人 / Unity 6\n企画書作成：ゲーム企画', 792, 590, 424, 66, 22, c.theme.muted);
+  text(c, s, '制作人数：5人 / Unity 6', 792, 590, 424, 66, 22, c.theme.muted);
 }
 {
   const s = page(c, '流れる品物を、その場で判断する', '「何の品物か」と「正常か」を見分ける遊び');
@@ -231,8 +240,8 @@ const c = deck('sanshoku-bunki', '三色の分岐係', { bg: '#F3F5F5', ink: '#2
   const s = page(c, '同じ種類でも、送り先が変わる', '正常品は仕分け、不良品は返却');
   await image(s, assets + 'sanshoku-normal.png', 127, 192, 262, 262, '正常なロボットのゲーム素材');
   await image(s, assets + 'sanshoku-defective.png', 459, 192, 262, 262, '腕が壊れたロボットのゲーム素材');
-  text(c, s, '正常品', 171, 474, 250, 43, 31, '#2364AD', true);
-  text(c, s, '不良品', 503, 474, 250, 43, 31, '#B82B36', true);
+  text(c, s, '正常品は対応レーンへ', 115, 474, 295, 43, 24, '#2364AD', true);
+  text(c, s, '不良品は上へ返却', 465, 474, 285, 43, 24, '#B82B36', true);
   block(c, s, '形の違いを見落とさない', '「ロボットだから同じ方向」\nと決めつけるとミスになる。\n種類を判断したあとに、\n壊れていないか確かめる。', 790, 216, 426, 159);
   text(c, s, '反射的な仕分けに「もう一度見る」判断を加え、単純作業にしない。', 64, 580, 1152, 70, 29, c.theme.ink, true);
 }
@@ -258,6 +267,24 @@ const c = deck('sanshoku-bunki', '三色の分岐係', { bg: '#F3F5F5', ink: '#2
   link(c, s, 'unityroomで「三色の分岐係」をプレイ', 'https://unityroom.com/games/sansyokunobunkigakari', 64, 594);
 }
 await save(c);
+const ideas = JSON.parse(await fs.readFile(path.join(root, 'src/idea-catalog.json'), 'utf8'));
+for (const game of ideas.filter(item => specifications.get(item.id)?.draft)) {
+  const d = deck(game.id, game.title, { bg: '#F3F5F5', ink: '#202D36', muted: '#53616D', accent: '#087A7D' }, ['コンセプトシートを基にした構想一覧']);
+  const cover = page(d, game.title, `${game.genre} / 制作中・仮称`);
+  block(d, cover, game.hook, game.core, 64, 190, 1152, 100);
+  const steps = specifications.get(game.id).flow.split(' → ');
+  const width = 1152 / steps.length;
+  steps.forEach((step, i) => {
+    text(d, cover, `${i + 1}. ${step}`, 64 + width * i, 390, width - 20, 85, 27, d.theme.accent, true);
+  });
+  text(d, cover, '遊びの流れ（企画図）', 64, 490, 1152, 36, 19, d.theme.muted);
+  text(d, cover, game.scene, 64, 540, 1152, 96, 25);
+  const intent = page(d, '企画意図と確認したいこと', game.title);
+  block(d, intent, '企画意図', game.intent, 64, 180, 1152, 105);
+  block(d, intent, '試作で確かめること', game.next, 64, 350, 1152, 90);
+  text(d, intent, game.stateNote, 64, 540, 980, 110, 22);
+  await save(d);
+}
 const reviewed = JSON.parse(await fs.readFile(path.join(output, 'reviewed-proposals.json'), 'utf8'));
 for (const game of reviewed.games) {
   const d = deck(game.id, game.title, { bg: '#F3F5F5', ink: '#202D36', muted: '#53616D', accent: '#087E83' }, game.sources);
@@ -268,8 +295,10 @@ for (const game of reviewed.games) {
     if (game.image || game.conceptImage) {
       await image(s, game.image || game.conceptImage, 64, 183, 740, 416, game.conceptCaption || '実際のゲーム画面');
       text(d, s, game.pitch, 846, 199, 370, 190, 35, d.theme.accent, true);
-      text(d, s, status, 846, 444, 370, 70, 23);
+      if (game.coverDecision) text(d, s, game.coverDecision, 846, 381, 370, 132, 23);
+      text(d, s, status, 846, game.coverDecision ? 537 : 444, 370, 52, 23);
       if (game.conceptCaption) text(d, s, game.conceptCaption, 64, 608, 1152, 32, 19, d.theme.muted);
+      if (game.imageCaption) text(d, s, game.imageCaption, 64, 608, 740, 32, 19, d.theme.muted);
       if (game.id === 'seibutsu-master') {
         text(d, s, '生物の名前', 316, 195, 232, 36, 24);
         text(d, s, '生物の絵', 340, 318, 200, 40, 26, d.theme.muted);
@@ -281,7 +310,6 @@ for (const game of reviewed.games) {
       text(d, s, game.overview, 64, 382, 1152, 150, 30);
       text(d, s, status, 64, 565, 1152, 42, 24);
     }
-    text(d, s, '企画書作成：ゲーム企画', 64, 642, 1152, 30, 20, d.theme.muted);
   }
   {
     const s = page(d, '遊びの核とプレイヤーの判断', game.pitch);
@@ -298,7 +326,12 @@ for (const game of reviewed.games) {
       text(d, s, String(index + 1).padStart(2, '0'), x, 190, track - 20, 48, 36, d.theme.accent, true);
       text(d, s, step.replace('または', 'または\n'), x, 250, track - 24, 132, 25);
     });
-    if (game.image) {
+    if (game.choices) {
+      text(d, s, game.choiceSetup, 64, 398, 1152, 45, 24, d.theme.ink, true);
+      game.choices.forEach(([heading, body], index) => {
+        block(d, s, heading, body, 64 + index * 580, 458, 536, 142);
+      });
+    } else if (game.image) {
       await image(s, game.image, 64, 398, 520, 264, '実際のゲーム画面');
       block(d, s, 'この場面の判断', game.example, 632, 398, 584, 208);
     } else {
@@ -309,7 +342,7 @@ for (const game of reviewed.games) {
     const s = page(d, '制作範囲と今後の確認', status);
     block(d, s, game.team === null ? '企画で大切にすること' : '私の担当', game.role, 64, 185, 1152, 130);
     block(d, s, '現在の範囲・未確定事項', game.scope, 64, 388, 1152, 165);
-    if (game.team !== null) link(d, s, '公開作品をプレイ', base + 'play/' + game.id + '/', 64, 630);
+    if (game.team !== null) link(d, s, '作品紹介を見る', base + '#game-' + game.id, 64, 630);
   }
   await save(d);
 }
@@ -318,8 +351,10 @@ for (const game of [
     id: 'door-tag', title: 'DOOR TAG（ドアをつくる鬼ごっこ）',
     theme: { bg: '#0E1825', ink: '#F4F8FC', accent: '#78E5DA', muted: '#A7BCCE' },
     hook: '今の逃げ道が、次の鬼の近道になる。',
-    coverHook: '今の逃げ道が、\n次の鬼の近道に。',
-    genre: '3D追跡アクション / WineEngine / 制作人数：1人',
+    choices: [['そのまま走る', '足を止めずに距離を稼げる。ただし、使える道は増えない。'], ['壁にドアを作る', '近道を開ける。ただし、作る間は足を止め、開いた後は鬼も通れる。']],
+    coverHook: '壁にドアを作って\n逃げる鬼ごっこ。',
+    coverDecision: '走り続けるか、足を止めて逃げ道を作るか。\n開けたドアは、すぐ後ろの鬼も通れます。',
+    genre: '3D追跡アクション / WineEngine（友人制作のゲームエンジン） / 制作人数：1人',
     beats: [
       ['追われる', '正面の通路を走り続けると鬼に追いつかれる。光る印のある壁を見つける。'],
       ['道を作る', '少し足を止めてドアを設置。追われる前に使うか、ぎりぎりまで引きつけるかを選ぶ。'],
@@ -334,8 +369,10 @@ for (const game of [
     id: 'adventurers-shop', title: '冒険者ショップ',
     theme: { bg: '#152922', ink: '#FFF6E0', accent: '#FFD180', muted: '#B6CABE' },
     hook: '冒険に出る人のために、工房で次の一品を作る。',
+    choices: [['輪の内側で仕上げる', '今いる位置で効果を確定できる。中心に近づける余地は残る。'], ['中心を狙ってもう少し混ぜる', '中心に近づけば品質が上がる。進みすぎて輪を外れないように止める。']],
     coverHook: '冒険に出る人へ、\n工房で次の一品を。',
-    genre: '2D採取・工房シミュレーション / WineEngine / 制作人数：1人',
+    coverDecision: '旅の困りごとを聞き、必要な品を考える。\n薬なら森や洞窟で素材を探し、釜で仕立てます。',
+    genre: '2D採取・工房シミュレーション / WineEngine（友人制作のゲームエンジン） / 制作人数：1人',
     beats: [
       ['旅の話を聞く', '店先で目的地や困りごとを聞く。旅に何が必要かを考え、作る品を決める。'],
       ['採って仕立てる', '森・洞窟・遺跡で素材を探し、薬は釜で、武器や道具は鍛冶場で作る。'],
@@ -347,11 +384,33 @@ for (const game of [
     sources: ['企画メモ・状態記録', '1.0.0の遊び方（ac1a24f）'],
   },
   {
+    id: 'hekorhythm', title: 'へこリズム',
+    imageCaption: '実画面：エンドレスモードで型が流れてくる場面',
+    theme: { bg: '#20232C', ink: '#F5F7FA', accent: '#DAF56C', muted: '#BCC4CE' },
+    hook: '流れてくる凸と凹を見分け、拍に合わせて逆の形を撃つ。',
+    choices: [['凸の型なら凹を撃つ', '形を用意してから発射の拍を待つ。弾が届くのは離した瞬間ではない。'], ['休符なら撃たずに待つ', '拍が鳴っても離して発射しない。次に流れてくる型を読む。']],
+    coverHook: '型を見分けて、\n拍ではめる。',
+    coverDecision: '凸の型が近づく。凹を構えて、\n発射の拍でドラッグを離す。\n休符なら、撃たずに次の型を待つ。',
+    genre: 'リズムアクション / Unity / 制作人数：7人',
+    beats: [
+      ['形を読む', '流れてくる型が凸なら凹を用意します。円形の休符では撃たず、次の型を待ちます。'],
+      ['拍で離す', 'ドラッグして、発射する拍の音に合わせて離します。組になった型ではボタンを押す順も選びます。'],
+      ['次で合わせる', 'はめ込めたときは音と弾みで分かります。外したら、形と離すタイミングを見直して次を狙います。'],
+    ],
+    key: ['形を読む時間と、撃つタイミングを両方残す', '発射したブロックはすぐには届きません。型を見て先に形を選び、発射する拍を聞いてドラッグを離します。'],
+    compare: ['速くなるほど、連結型の順番を早く見極める', 'エンドレスでは成功するとテンポが上がります。上限を設け、形と順番を判断してから操作できる余裕を残しました。'],
+    role: '企画立案、仕様書作成、タスク振り分けと、ブラッシュアップ時の機能追加を担当。',
+    distribution: '公開状況：ポートフォリオでは映像・資料で紹介',
+    sources: ['へこリズム開発メモ（通常・エンドレス・回帰試験）', 'ポートフォリオ掲載のエンドレス実画面・本人の担当確認'],
+  },
+  {
     id: 'ippatsu-choshoku', title: '一発調色',
     theme: { bg: '#292023', ink: '#FFF6EA', accent: '#FFB26D', muted: '#DBC3B4' },
     hook: '混ぜるまで分からない。見本の色を、一発で。',
-    coverHook: '色は混ぜるまで未知。\n見本の色を一発で。',
-    genre: '調色パズル / WineEngine / 制作人数：1人',
+    choices: [['白をもう1さじ足す', '見本の明るさに近づくと予想して配合を変える。まだ完成色は見えない。'], ['今の配合で混ぜる', '見本の隣に色が出て答えが分かる。確定した初回結果は変えられない。']],
+    coverHook: '見本の色を、\nひと混ぜで再現。',
+    coverDecision: '白をもう1さじ足すか、このまま混ぜるか。\n仕上がりは、混ぜるまで分かりません。',
+    genre: '調色パズル / WineEngine（友人制作のゲームエンジン） / 制作人数：1人',
     beats: [
       ['見本を読む', 'お客さんが持ってきた桜色を見て、赤を中心に、どの色を足すか考えます。'],
       ['小さじで量る', '白・黒・赤・黄・青の量を決めます。混ぜる前なら入れ直せますが、完成色はまだ見えません。'],
@@ -365,19 +424,24 @@ for (const game of [
 ]) {
   const d = deck(game.id, game.title, game.theme, game.sources);
   const cover = page(d, game.title, game.genre);
-  await image(cover, 'files/images/' + game.id + '-gameplay.jpg', 600, 165, 616, 410, game.title + 'の実際のゲーム画面');
+  const extension = game.id === 'hekorhythm' ? 'png' : 'jpg';
+  await image(cover, 'files/images/' + game.id + '-gameplay.' + extension, 600, 165, 616, 410, game.title + 'の実際のゲーム画面');
   text(d, cover, game.coverHook, 64, 228, 500, 210, 43, d.theme.ink, true);
-  text(d, cover, '実際のゲーム画面', 600, 580, 500, 35, 20, d.theme.muted);
+  if (game.coverDecision) text(d, cover, game.coverDecision, 64, 390, 500, 110, 24);
+  text(d, cover, game.imageCaption || '実際のゲーム画面', 600, 580, 616, 35, 20, d.theme.muted);
   text(d, cover, 'ゲーム企画書', 64, 606, 700, 44, 23, d.theme.muted);
   const loop = page(d, 'プレイヤーの一場面', '一回のプレイで繰り返す判断');
   game.beats.forEach(([heading, body], i) => block(d, loop, '0' + (i + 1) + '  ' + heading, body, 64 + 392 * i, 230, 342, 260));
+  block(d, loop, ...game.compare, 64, 510, 1120, 120);
   const design = page(d, '遊びの設計', game.hook);
   block(d, design, ...game.key, 64, 202, 1120, 127);
-  block(d, design, ...game.compare, 64, 432, 1120, 140);
+  game.choices.forEach(([heading, body], index) => {
+    block(d, design, heading, body, 64 + index * 580, 429, 536, 156);
+  });
   const role = page(d, '制作で担当したこと', '企画と実装の範囲');
-  block(d, role, '担当：企画立案 / デザイン立案 / 仕様書作成', game.role, 64, 185, 1120, 110);
-  block(d, role, 'プログラム実装：AIを活用', 'ゲーム内部のプログラムはAIを活用して実装しました。', 64, 350, 1120, 60);
-  block(d, role, '配布環境：WineEngineDock / Windows', '入力、判定、確認項目は仕様書に分けています。', 64, 470, 1120, 65);
+  block(d, role, game.distribution ? '担当範囲' : '担当：企画立案 / デザイン立案 / 仕様書作成', game.role, 64, 185, 1120, 110);
+  if (!game.distribution) block(d, role, 'プログラム実装：AIを活用', 'ゲーム内部のプログラムはAIを活用して実装しました。', 64, 350, 1120, 60);
+  block(d, role, game.distribution || '配布環境：WineEngineDock / Windows', '入力、判定、確認項目は仕様書に分けています。', 64, 470, 1120, 65);
   link(d, role, 'ポートフォリオの作品詳細', base + '#game-' + game.id, 64, 610);
   await save(d);
 }

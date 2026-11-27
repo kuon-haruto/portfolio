@@ -22,6 +22,8 @@ from reportlab.platypus import Paragraph, Table, TableStyle
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "documents/specifications/specifications.json"
+PROPOSALS = ROOT / "documents/proposals/manifest.json"
+PUBLIC_ROOT = "https://kuon-haruto.github.io/portfolio/"
 OUTPUT = ROOT / "launcher/test-output/specifications"
 W, H = A4
 MARGIN = 40
@@ -52,16 +54,29 @@ class Page:
         self.game = game
         self.number = number
         self.y = H - 40
+        bookmark = f"section-{number}"
+        pdf.bookmarkPage(bookmark)
+        pdf.addOutlineEntry(heading, bookmark)
         pdf.setFillColor(TEAL)
         pdf.rect(0, H - 9, W, 9, fill=1, stroke=0)
-        self.text("ゲーム仕様書  /  " + game["title"], size=10, color=MUTED, gap=8)
+        kind = "仕様案・制作中" if game.get("draft") else "仕様案・未実装" if game.get("conceptImage") else "ゲーム仕様書"
+        self.text(kind + "  /  " + game["title"], size=10, color=MUTED, gap=8)
         self.text(heading, size=22, bold=True, gap=12)
         pdf.setStrokeColor(LINE)
         pdf.line(MARGIN, self.y, W - MARGIN, self.y)
         self.y -= 13
         pdf.setFont("Meiryo", 8)
         pdf.setFillColor(MUTED)
-        pdf.drawString(MARGIN, 28, f"資料確認日 {reviewed}  |  制作人数 {game['team']}人")
+        team = "制作体制未確定" if game["team"] is None else f"制作人数 {game['team']}人"
+        pdf.drawString(MARGIN, 28, f"資料確認日 {reviewed}  |  {team}")
+        if number == 1:
+            label = "対応する企画書を開く"
+            x = W / 2
+            pdf.setFillColor(TEAL)
+            pdf.drawString(x, 28, label)
+            pdf.linkURL(PUBLIC_ROOT + game["proposalPath"],
+                        (x, 25, x + pdf.stringWidth(label, "Meiryo", 8), 38))
+            pdf.setFillColor(MUTED)
         pdf.drawRightString(W - MARGIN, 28, f"{number} / {2 + (len(game['changes']) + 1) // 2}")
 
     def room(self, height):
@@ -98,6 +113,26 @@ class Page:
 
     def overview(self):
         game = self.game
+        if game.get("draft"):
+            self.text(game["intent"], size=12, gap=12)
+            return
+        if game.get("conceptImage"):
+            path = ROOT / game["conceptImage"]
+            description = para(game["intent"], 10.8)
+            _, height = description.wrap(WIDTH - 220, H)
+            note = para(game["conceptNote"], 9) if game.get("conceptNote") else None
+            note_height = note.wrap(WIDTH - 230, H)[1] if note else 0
+            row_height = max(147, height + 8 + note_height)
+            self.room(row_height)
+            self.pdf.drawImage(str(path), MARGIN, self.y - 118, 200, 118,
+                               preserveAspectRatio=True, anchor="sw", mask="auto")
+            self.pdf.setFont("Meiryo", 8)
+            self.pdf.drawString(MARGIN, self.y - 132, "企画時の資料（実装画面ではありません）")
+            description.drawOn(self.pdf, MARGIN + 220, self.y - height)
+            if note:
+                note.drawOn(self.pdf, MARGIN + 220, self.y - height - 8 - note_height)
+            self.y -= row_height
+            return
         icon_path = ROOT / "files/game-icons" / game["icon"]
         if not game.get("image"):
             label = para(game["genre"], 10, True)
@@ -120,7 +155,10 @@ class Page:
         description = para(game["intent"], 10.8)
         column = 244
         _, th = description.wrap(WIDTH - column, H)
-        row_h = max(image_h, 48 + th)
+        notes = [(x, y, para(f"{index}. {note}", 9))
+                 for index, (x, y, note) in enumerate(game.get("screenNotes", []), 1)]
+        note_heights = [note.wrap(WIDTH - column - 10, H)[1] for _, _, note in notes]
+        row_h = max(image_h, 48 + th + sum(height + 4 for height in note_heights))
         self.room(row_h)
         self.pdf.drawImage(str(image_path), MARGIN, self.y - image_h,
                            image_w, image_h, preserveAspectRatio=True, mask="auto")
@@ -130,10 +168,38 @@ class Page:
         _, lh = label.wrap(WIDTH - column - 48, H)
         label.drawOn(self.pdf, MARGIN + column + 48, self.y - lh - 4)
         description.drawOn(self.pdf, MARGIN + column, self.y - 48 - th)
+        note_y = self.y - 48 - th
+        for index, ((x, y, note), height) in enumerate(zip(notes, note_heights), 1):
+            mx, my = MARGIN + x * image_w, self.y - y * image_h
+            self.pdf.setFillColor(TEAL)
+            self.pdf.setStrokeColor(colors.white)
+            self.pdf.circle(mx, my, 6, fill=1, stroke=1)
+            self.pdf.setFont("MeiryoBold", 7)
+            self.pdf.setFillColor(colors.white)
+            self.pdf.drawCentredString(mx, my - 2.5, str(index))
+            note_y -= height + 4
+            note.drawOn(self.pdf, MARGIN + column, note_y)
         self.y -= row_h + 12
 
     def finish(self):
         self.pdf.showPage()
+
+    def timeline(self, steps):
+        width = WIDTH / len(steps)
+        blocks = [(para(label, 10, True, TEAL), para(body, 9.5)) for label, body in steps]
+        heights = [title.wrap(width - 20, H)[1] + body.wrap(width - 20, H)[1]
+                   for title, body in blocks]
+        height = max(heights) + 24
+        self.room(height)
+        for index, (title, body) in enumerate(blocks):
+            x = MARGIN + index * width
+            self.pdf.setFillColor(colors.HexColor("#EDF4F4"))
+            self.pdf.rect(x, self.y - height, width - 4, height, fill=1, stroke=0)
+            title_height = title.wrap(width - 20, H)[1]
+            body_height = body.wrap(width - 20, H)[1]
+            title.drawOn(self.pdf, x + 8, self.y - 8 - title_height)
+            body.drawOn(self.pdf, x + 8, self.y - 12 - title_height - body_height)
+        self.y -= height + 12
 
 
 def build_game(game, reviewed):
@@ -164,9 +230,11 @@ def build_game(game, reviewed):
     pdf.setAuthor("ゲーム企画")
     pdf.setSubject("現行ルール・確認項目・仕様変更の経緯と引き継ぎ")
 
-    p = Page(pdf, game, 1, "01  遊び方と現行ルール", reviewed)
+    concept = bool(game.get("conceptImage") or game.get("draft"))
+    p = Page(pdf, game, 1, "01  遊び方と提案ルール" if concept else "01  遊び方と現行ルール", reviewed)
     p.text(game["title"], size=18, bold=True, gap=5)
-    p.text(f"制作人数 {game['team']}人  |  {game['platform']}", size=9.5, color=MUTED, gap=12)
+    team = "制作体制未確定" if game["team"] is None else f"制作人数 {game['team']}人"
+    p.text(f"{team}  |  {game['platform']}", size=9.5, color=MUTED, gap=12)
     p.overview()
     p.text(game["scope"], size=9, color=MUTED, gap=10)
     p.heading("進行の流れ")
@@ -177,7 +245,10 @@ def build_game(game, reviewed):
     p.finish()
 
     p = Page(pdf, game, 2, "02  判定・データ・確認項目", reviewed)
-    p.heading("実装・資料で確認した条件")
+    if game.get("timeline"):
+        p.heading(game.get("timelineTitle", "発射から成功音まで"))
+        p.timeline(game["timeline"])
+    p.heading("試作に向けた条件案" if concept else "実装・資料で確認した条件")
     p.table(readable_rows(game["details"]))
     p.heading("変更時に確認すること")
     p.table(readable_rows(game["checks"]))
@@ -212,7 +283,7 @@ def build_game(game, reviewed):
         raise ValueError(f"Unexpected page count: {path}")
     for index, page in enumerate(reader.pages):
         text = page.extract_text()
-        if len(text) < 350 or "制作期間" in text:
+        if len(text) < (200 if game.get("draft") else 350) or "制作期間" in text:
             raise ValueError(f"Incomplete or invalid content: {path} p{index + 1}")
     return path
 
@@ -237,6 +308,9 @@ def main():
     parser.add_argument("--render", metavar="PDFTOPPM", help="Render pages and review sheets with Poppler")
     args = parser.parse_args()
     data = json.loads(SOURCE.read_text(encoding="utf-8"))
+    proposal_paths = {deck["id"]: deck["pdf"] for deck in json.loads(PROPOSALS.read_text(encoding="utf-8"))}
+    for game in data["games"]:
+        game["proposalPath"] = proposal_paths[game["id"]]
     register_fonts()
     OUTPUT.mkdir(parents=True, exist_ok=True)
     games = [game for game in data["games"] if not args.only or game["id"] in args.only]
